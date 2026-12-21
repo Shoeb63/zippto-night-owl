@@ -4,7 +4,7 @@ on:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 env:
-  APP_URL: "https://YOUR-APP.streamlit.app"   # deploy ke baad apna link daalo
+  APP_URL: "https://zippto-night-owl-xff9lir8cznfzzjyvawz4i.streamlit.app/"   # deploy ke baad apna link daalo
 jobs:
   visit:
     runs-on: ubuntu-latest
