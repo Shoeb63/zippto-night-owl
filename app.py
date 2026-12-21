@@ -1,4 +1,5 @@
 import duckdb, pandas as pd, streamlit as st
+from hero import hero
 st.set_page_config(page_title='Zippto Night Owl', layout='wide')
 
 @st.cache_data
@@ -7,7 +8,7 @@ def load():
     return db.execute('SELECT * FROM fact').df()
 
 df=load()
-st.title('Zippto Night Owl')
+hero()
 s=st.sidebar
 city=s.multiselect('City', sorted(df.city.unique()))
 band=s.multiselect('Hour band (IST)', ['00-04','04-08','08-12','12-16','16-20','20-24'])
