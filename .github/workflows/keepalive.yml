@@ -1,0 +1,25 @@
+name: keepalive
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+env:
+  APP_URL: "https://YOUR-APP.streamlit.app"   # deploy ke baad apna link daalo
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: |
+          cat > v.py <<'EOF'
+          import os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              pg = p.chromium.launch().new_page()
+              pg.goto(os.environ["APP_URL"], timeout=120000)
+              pg.wait_for_timeout(15000)
+              btn = pg.get_by_role("button", name="Yes, get this app back up!")
+              if btn.count(): btn.click()
+              pg.wait_for_timeout(60000)
+          EOF
+          python v.py
