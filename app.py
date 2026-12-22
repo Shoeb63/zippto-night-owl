@@ -1,5 +1,6 @@
 import duckdb, pandas as pd, streamlit as st
 from hero import hero
+import plotly.express as px
 st.set_page_config(page_title='Zippto Night Owl', layout='wide')
 
 @st.cache_data
@@ -9,6 +10,7 @@ def load():
 
 df=load()
 hero()
+st.error('Decision: night delivery loses ₹21.52 per order. End free delivery and cut night stores in Gurugram and Hyderabad.')
 s=st.sidebar
 city=s.multiselect('City', sorted(df.city.unique()))
 band=s.multiselect('Hour band (IST)', ['00-04','04-08','08-12','12-16','16-20','20-24'])
@@ -39,10 +41,11 @@ for c,l,v in zip(st.columns(6),labels,k.values()): c.metric(l,f'{v:,.0f}' if l i
 st.caption('What-if assumes demand does not react to the fee; use the volume slider for that. Store cost is spread per city.')
 
 st.subheader('Weekly margin per order')
-st.line_chart(f.groupby(['week','seg']).cm.mean().unstack())
+st.plotly_chart(px.line(f.groupby(['week','seg'], as_index=False).cm.mean(), x='week', y='cm', color='seg', markers=True))
 
 st.subheader('Drill-down')
 dim=st.selectbox('Group by', ['city','band','grp','week','store_id'])
 st.dataframe(pd.DataFrame({n:kpis(x) for n,x in f.groupby(dim)}).T.round(1))
 pick=st.selectbox('See orders for', sorted(f[dim].dropna().unique()))
 st.dataframe(f[f[dim]==pick][['order_id','ist','city','store_id','gmv','delivery_fee','cm']].head(500))
+st.download_button('Download filtered data (CSV)', f.to_csv(index=False), 'zippto_filtered.csv')
